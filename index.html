@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Happy Birthday!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Sukhumvit Set', 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    /* เค้กสำหรับ Touch Screen */
+    .cake-container {
+      position: relative;
+      width: 140px;
+      height: 120px;
+      margin: 20px auto 30px auto;
+      cursor: pointer;
+    }
+    .cake-base {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 65px;
+      background: #ff758c;
+      border-radius: 14px 14px 6px 6px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+    }
+    .cake-top {
+      position: absolute;
+      bottom: 65px;
+      width: 80%;
+      left: 10%;
+      height: 38px;
+      background: #ff7eb3;
+      border-radius: 12px 12px 0 0;
+    }
+    .candle {
+      position: absolute;
+      bottom: 103px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 32px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 4px, #ff4757 4px, #ff4757 8px);
+      border-radius: 3px;
+    }
+    .flame {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      background: #fffa65;
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: 0 0 15px #fffa65, 0 0 25px #ff9f1a;
+      animation: flicker 0.6s infinite alternate;
+    }
+    .flame.off { display: none; }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1); }
+      100% { transform: translateX(-50%) scale(1.15); }
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.3;
+      background: linear-gradient(45deg, #ff758c, #fffa65);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 25px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    p { font-size: 1.05rem; line-height: 1.6; color: #e2e8f0; }
+
+    .status {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- แตะที่เค้กเพื่อดับเทียน + เล่นเพลงทันที -->
+    <div class="cake-container" onclick="extinguishCandle()">
+      <div class="candle">
+        <div class="flame" id="flame"></div>
+      </div>
+      <div class="cake-top"></div>
+      <div class="cake-base"></div>
+    </div>
+
+    <!-- เปลี่ยนชื่อเพื่อนตรงนี้ -->
+    <h1>Happy Birthday,<br>[Saipan]! 🎉</h1>
+
+    <div class="card">
+      <!-- เปลี่ยนคำอวยพรตรงนี้ -->
+      <p id="greeting">🎂 เอานิ้วแตะที่เทียน (หรือเป่าใส่ไมค์)<br>เพื่อดับเทียนรับพรวันเกิด!</p>
+    </div>
+
+    <div class="status" id="mic-status">💡 อนุญาตไมโครโฟนเพื่อใช้ลมเป่าได้นะ</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    let candleLit = true;
+
+    // ระบบเล่นเพลง Happy Birthday อัตโนมัติด้วย Web Audio API
+    function playBirthdaySong() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      
+      const ctx = new AudioContext();
+      if (ctx.state === 'suspended') ctx.resume();
+
+      // โน้ตเพลง Happy Birthday (ความถี่ Hz และ ความยาววินาที)
+      const notes = [
+        { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.15 }, { f: 293.66, d: 0.5 }, { f: 261.63, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.9 },
+        { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.15 }, { f: 293.66, d: 0.5 }, { f: 261.63, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 349.23, d: 0.9 },
+        { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.15 }, { f: 523.25, d: 0.5 }, { f: 440.00, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.5 }, { f: 293.66, d: 0.8 },
+        { f: 466.16, d: 0.35 }, { f: 466.16, d: 0.15 }, { f: 440.00, d: 0.5 }, { f: 349.23, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 349.23, d: 1.0 }
+      ];
+
+      let now = ctx.currentTime;
+      notes.forEach(note => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle'; // เสียงสไตล์ออร์แกน 8-bit นุ่มๆ
+        osc.frequency.value = note.f;
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + note.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + note.d);
+        now += note.d + 0.06;
+      });
+    }
+
+    // ดับเทียน + จุดพลุ + เล่นเพลงพร้อมกัน
+    function extinguishCandle() {
+      if (!candleLit) return;
+      candleLit = false;
+
+      // ดับไฟ
+      document.getElementById('flame').classList.add('off');
+      document.getElementById('greeting').innerHTML = "✨ <b>ขอให้มีความสุขมากๆ นะเพื่อนรักของพี่!</b><br>โตขึ้นอีกปีแล้วนะมึง กูขอให้มึงเจอแต่เรื่องดีๆ เจอคนที่น่ารักๆกับมึง ขอให้เรื่องร้ายไม่เกิดกับมึง สุขภาพแข็งแรงนะ สมหวังทุกเรื่องที่มึงขอ สาธุ!";
+      document.getElementById('mic-status').innerText = "🎶 กำลังเล่นเพลงวันเกิด...";
+
+      // เล่นเพลงวันเกิดทันที
+      playBirthdaySong();
+
+      // จุดพลุกระดาษแบบจัดเต็ม
+      fireConfetti();
+    }
+
+    function fireConfetti() {
+      const count = 180;
+      const defaults = { origin: { y: 0.65 } };
+
+      function fire(particleRatio, opts) {
+        confetti(Object.assign({}, defaults, opts, {
+          particleCount: Math.floor(count * particleRatio)
+        }));
+      }
+
+      fire(0.25, { spread: 26, startVelocity: 55 });
+      fire(0.2, { spread: 60 });
+      fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+      fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+      fire(0.1, { spread: 120, startVelocity: 45 });
+    }
+
+    // ตรวจจับลมเป่าไมโครโฟน
+    navigator.mediaDevices?.getUserMedia({ audio: true })
+      .then(stream => {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioCtx.createAnalyser();
+        const mic = audioCtx.createMediaStreamSource(stream);
+        mic.connect(analyser);
+        analyser.fftSize = 256;
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        function checkBlow() {
+          if (!candleLit) return;
+          analyser.getByteFrequencyData(data);
+          let sum = data.reduce((a, b) => a + b, 0);
+          if (sum / data.length > 45) {
+            extinguishCandle();
+          }
+          requestAnimationFrame(checkBlow);
+        }
+        checkBlow();
+      })
+      .catch(() => {
+        document.getElementById('mic-status').innerText = "💡 แตะที่เทียนเพื่อดับไฟได้เลย";
+      });
+  </script>
+</body>
+</html>
